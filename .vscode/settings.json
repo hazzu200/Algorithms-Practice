@@ -1,0 +1,10 @@
+{
+    "files.associations": {
+        "iostream": "cpp",
+        "vector": "cpp",
+        "__bit_reference": "cpp",
+        "iosfwd": "cpp",
+        "queue": "cpp",
+        "ostream": "cpp"
+    }
+}
