@@ -1,3 +1,4 @@
+
 #include <algorithm>
 #include <bits/stdc++.h>
 #include <cstdio>
@@ -5,31 +6,29 @@
 using namespace std;
 
 int main() {
-  freopen("input.txt", "r", stdin);
-  freopen("output.txt", "w", stdout);
+  int n, k;
+  cin >> n >> k;
 
-  vector<int> a[5001];
-  int n;
-  cin >> n;
-
-  for (int i = 1; i <= 2 * n; i++) {
-    int x;
-    cin >> x;
-    a[x].push_back(i);
-  }
-
-  for (int i = 1; i <= 5000; i++) {
-    if (a[i].size() % 2 != 0) {
-      cout << -1 << endl;
-      return 0;
+  vector<int> a(n);
+  for (int i = 0; i < n; i++)
+    cin >> a[i];
+  vector<bool> dp(k + 1, false);
+  dp[0] = true;
+  for (int i = 0; i < n; i++) {
+    for (int j = k; j >= a[i]; j--) {
+      dp[j] = dp[j] || dp[j - a[i]];
     }
   }
-
-  for (int i = 1; i <= 5000; i++) {
-    for (int j = 0; j < a[i].size(); j += 2) {
-      cout << a[i][j] << " " << a[i][j + 1] << "\n";
+  vector<int> ans;
+  int count = 0;
+  for (int i = 0; i <= k; i++) {
+    if (dp[i] == true) {
+      ans.push_back(i);
+      count++;
     }
   }
-
-  return 0;
+  cout << ans.size() << "\n";
+  for (int &i : ans)
+    cout << i << " ";
+  cout << "\n";
 }
