@@ -1,34 +1,35 @@
 
-#include <algorithm>
 #include <bits/stdc++.h>
-#include <cstdio>
-#include <iostream>
+#include <cmath>
+#include <csignal>
+const long long mod = 1e9 + 7;
 using namespace std;
 
-int main() {
-  int n, k;
-  cin >> n >> k;
+int lcs(string &s, string &t) {
+  int n = s.size();
+  int m = t.size();
 
-  vector<int> a(n);
-  for (int i = 0; i < n; i++)
-    cin >> a[i];
-  vector<bool> dp(k + 1, false);
-  dp[0] = true;
-  for (int i = 0; i < n; i++) {
-    for (int j = k; j >= a[i]; j--) {
-      dp[j] = dp[j] || dp[j - a[i]];
+  vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));
+
+  for (int i = 0; i <= n; i++) {
+    for (int j = 0; j <= m; j++) {
+
+      if (i == 0 || j == 0) {
+        dp[i][j] = 0;
+      } else if (s[i - 1] == t[j - 1]) {
+        dp[i][j] = 1 + dp[i - 1][j - 1];
+
+      } else {
+        dp[i][j] = max(dp[i - 1][j], dp[i][j - 1]);
+      }
     }
   }
-  vector<int> ans;
-  int count = 0;
-  for (int i = 0; i <= k; i++) {
-    if (dp[i] == true) {
-      ans.push_back(i);
-      count++;
-    }
-  }
-  cout << ans.size() << "\n";
-  for (int &i : ans)
-    cout << i << " ";
-  cout << "\n";
+
+  return dp[n][m];
+}
+
+int main() {
+  string s, t;
+  cin >> s >> t;
+  cout << lcs(s, t) << "\n";
 }
