@@ -1,35 +1,34 @@
-
 #include <bits/stdc++.h>
-#include <cmath>
-#include <csignal>
+#include <iomanip>
 const long long mod = 1e9 + 7;
 using namespace std;
 
-int lcs(string &s, string &t) {
-  int n = s.size();
-  int m = t.size();
+int main() {
+  int n;
+  cin >> n;
+  vector<double> a(n + 1);
+  for (int i = 1; i <= n; i++)
+    cin >> a[i];
 
-  vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));
+  vector<vector<double>> dp(n + 1, vector<double>(n + 1, 0));
+  dp[0][0] = 1;
 
-  for (int i = 0; i <= n; i++) {
-    for (int j = 0; j <= m; j++) {
-
-      if (i == 0 || j == 0) {
-        dp[i][j] = 0;
-      } else if (s[i - 1] == t[j - 1]) {
-        dp[i][j] = 1 + dp[i - 1][j - 1];
-
+  for (int i = 1; i <= n; i++) {
+    for (int j = 0; j <= i; j++) {
+      if (j == 0) {
+        dp[i][j] = dp[i - 1][j] * (1 - a[i]);
       } else {
-        dp[i][j] = max(dp[i - 1][j], dp[i][j - 1]);
+        dp[i][j] = dp[i - 1][j - 1] * a[i] + dp[i - 1][j] * (1 - a[i]);
       }
     }
   }
+  double total = 0;
 
-  return dp[n][m];
-}
+  for (int j = 1; j <= n; j++) {
+    if (j * 2 > n) {
+      total += dp[n][j];
+    }
+  }
 
-int main() {
-  string s, t;
-  cin >> s >> t;
-  cout << lcs(s, t) << "\n";
+  cout << fixed << setprecision(9) << total << "\n";
 }
