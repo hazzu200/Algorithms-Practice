@@ -1,35 +1,36 @@
-#include <iostream>
-#include <vector>
-
-
+#include <bits/stdc++.h>
 using namespace std;
+template <typename T> struct Fenwick {
+  int n;
+  vector<T> bit;
 
-void update(vector<int>& fenwickTree , int idx, int delta ){
-    while (idx < fenwickTree.size()){
-        fenwickTree[idx] += delta;
-        idx += idx & - idx;
-    }
-}
+  Fenwick(int n) : n(n), bit(n + 1, 0) {}
 
-int preFixSumUptoI(vector<int>& fenwickTree, int idx){
-    int res = 0;
-    while (idx > 0){
-        res+= fenwickTree[idx];
-        idx-= idx& - idx;
-    }
+  void add(int idx, T val) {
+    for (; idx <= n; idx += idx & -idx)
+      bit[idx] += val;
+  }
 
+  T sum(int idx) {
+    T res = 0;
+    for (; idx > 0; idx -= idx & -idx)
+      res += bit[idx];
     return res;
-}
+  }
 
+  T query(int l, int r) { return sum(r) - sum(l - 1); }
+};
 
-int main(){
-    int n = 10;
-    vector<int> fenwickTree(n+1, 0);
-    vector<int> arr = {0, 1, 7, 3, 0, 7, 8, 3, 2, 6, 2};
-    for (int i =  1;  i < n ; i++){
-        update(fenwickTree , i , arr[i]);
-    }
-    int sum = preFixSumUptoI(fenwickTree, 5);
-    cout << sum << endl;
-    return 0;
-}
+Fenwick<long long> ft(n);
+
+ft.add(pos, x); // a[pos] += x
+
+long long pref = ft.sum(r); // sum[1..r]
+
+long long range = ft.query(l, r); // sum[l..r]
+
+// idx += idx & -idx; // update
+
+// idx -= idx & -idx; // prefix query
+
+// x & -x             LSB

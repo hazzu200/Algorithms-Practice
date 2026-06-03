@@ -1,34 +1,32 @@
 #include <bits/stdc++.h>
-#include <iomanip>
-const long long mod = 1e9 + 7;
 using namespace std;
 
 int main() {
-  int n;
-  cin >> n;
-  vector<double> a(n + 1);
-  for (int i = 1; i <= n; i++)
-    cin >> a[i];
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
 
-  vector<vector<double>> dp(n + 1, vector<double>(n + 1, 0));
-  dp[0][0] = 1;
+  int T;
+  cin >> T;
 
-  for (int i = 1; i <= n; i++) {
-    for (int j = 0; j <= i; j++) {
-      if (j == 0) {
-        dp[i][j] = dp[i - 1][j] * (1 - a[i]);
-      } else {
-        dp[i][j] = dp[i - 1][j - 1] * a[i] + dp[i - 1][j] * (1 - a[i]);
+  while (T--) {
+    int n;
+    cin >> n;
+    long long sum = 0;
+    vector<long long> a(n);
+    for (auto &x : a) {
+      cin >> x;
+      sum += x;
+    }
+    sort(a.begin(), a.end());
+    int noOfHordesWeUsedToBuildCombo = 0;
+    long long comboTillNow = 0;
+    for (int i = 0; i < n; i++) {
+      comboTillNow += a[i];
+      if (comboTillNow > (sum + 1) / 2) {
+        break;
       }
+      noOfHordesWeUsedToBuildCombo++;
     }
+    cout << (sum + 1) / 2 + n - noOfHordesWeUsedToBuildCombo << "\n";
   }
-  double total = 0;
-
-  for (int j = 1; j <= n; j++) {
-    if (j * 2 > n) {
-      total += dp[n][j];
-    }
-  }
-
-  cout << fixed << setprecision(9) << total << "\n";
 }
