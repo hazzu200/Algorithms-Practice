@@ -1,32 +1,43 @@
+#include <algorithm>
 #include <bits/stdc++.h>
+
 using namespace std;
+#define ll long long
+const ll MOD = 1000000007;
+
+ll power(ll base, ll exp) {
+  ll res = 1;
+  while (exp > 0) {
+    if (exp % 2 == 1) {
+      res = (res * base) % MOD;
+    }
+
+    base = (base * base) % MOD;
+
+    exp = exp / 2;
+  }
+
+  return res;
+}
 
 int main() {
-  ios::sync_with_stdio(false);
-  cin.tie(nullptr);
+  int t;
+  cin >> t;
+  while (t--) {
+    int n, m;
+    cin >> n >> m;
 
-  int T;
-  cin >> T;
-
-  while (T--) {
-    int n;
-    cin >> n;
-    long long sum = 0;
-    vector<long long> a(n);
-    for (auto &x : a) {
+    ll totalOR = 0;
+    for (int i = 0; i < m; i++) {
+      int l, r;
+      cin >> l >> r;
+      int x;
       cin >> x;
-      sum += x;
+      totalOR |= x;
     }
-    sort(a.begin(), a.end());
-    int noOfHordesWeUsedToBuildCombo = 0;
-    long long comboTillNow = 0;
-    for (int i = 0; i < n; i++) {
-      comboTillNow += a[i];
-      if (comboTillNow > (sum + 1) / 2) {
-        break;
-      }
-      noOfHordesWeUsedToBuildCombo++;
-    }
-    cout << (sum + 1) / 2 + n - noOfHordesWeUsedToBuildCombo << "\n";
+
+    ll noOfSubsequences = power(2, n - 1);
+    ll ans = (totalOR * noOfSubsequences) % MOD;
+    cout << ans << "\n";
   }
 }
