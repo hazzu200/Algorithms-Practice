@@ -1,4 +1,5 @@
 #include <bits/stdc++.h>
+
 using namespace std;
 
 struct SegTree {
@@ -26,26 +27,28 @@ struct SegTree {
 
   void update(int id, int l, int r, int pos, int val) {
     if (l == r) {
-      tree[id] = val;
+      tree[id] += val;
       return;
     }
 
     int mid = (l + r) >> 1;
 
-    if (pos <= mid)
+    if (pos <= mid) {
       update(id << 1, l, mid, pos, val);
-    else
+    } else {
       update(id << 1 | 1, mid + 1, r, pos, val);
+    }
 
     tree[id] = tree[id << 1] + tree[id << 1 | 1];
   }
 
   long long query(int id, int l, int r, int ql, int qr) {
-    if (qr < l || r < ql)
+    if (qr < l || ql > r) {
       return 0;
-
-    if (ql <= l && r <= qr)
+    }
+    if (ql <= l && qr >= r) {
       return tree[id];
+    }
 
     int mid = (l + r) >> 1;
 
@@ -53,16 +56,3 @@ struct SegTree {
            query(id << 1 | 1, mid + 1, r, ql, qr);
   }
 };
-int main() {
-  vector<int> a = {1, 2, 3, 4, 5};
-
-  SegTree st(a.size());
-
-  st.build(1, 0, a.size() - 1, a);
-
-  cout << st.query(1, 0, a.size() - 1, 1, 3) << '\n';
-
-  st.update(1, 0, a.size() - 1, 2, 10);
-
-  cout << st.query(1, 0, a.size() - 1, 1, 3) << '\n';
-}
