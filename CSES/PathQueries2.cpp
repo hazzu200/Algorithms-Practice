@@ -1,6 +1,11 @@
 #include <bits/stdc++.h>
 
 using namespace std;
+const int MAXN = 200005;
+vector<int> adj[MAXN];
+int a[MAXN], sz[MAXN], heavy[MAXN], parent[MAXN], depth[MAXN];
+int head[MAXN], pos[MAXN], flatVal[MAXN];
+int currPos = 0;
 
 struct SegTree {
   int n;
@@ -44,7 +49,7 @@ struct SegTree {
 
   long long query(int id, int l, int r, int ql, int qr) {
     if (qr < l || r < ql) {
-      return LLONG_MIN;
+      return 0LL;
     }
 
     if (ql <= l && qr >= r) {
@@ -58,14 +63,13 @@ struct SegTree {
 };
 
 int main() {
+  ios_base::sync_with_stdio(false);
+  cin.tie(NULL);
   int n, q;
   cin >> n >> q;
 
-  vector<int> a(n + 1, 0);
   for (int i = 1; i <= n; i++)
     cin >> a[i];
-
-  vector<vector<int>> adj(n + 1);
 
   for (int i = 0; i < n - 1; i++) {
     int u, v;
@@ -73,43 +77,77 @@ int main() {
     adj[u].push_back(v);
     adj[v].push_back(u);
   }
-  vector<int> tin(n + 1, 0);
-  vector<int> tout(n + 1, 0);
-  vector<int> flatVal(n + 1, 0);
-  int timer = 0;
 
-  auto dfs = [&](auto self, int u, int p) -> void {
-    tin[u] = ++timer;
-    flatVal[timer] = a[u];
+  auto dfsSz = [&](auto self, int u, int p, int d) -> void {
+    sz[u] = 1;
+    int maxSz = 0;
+    parent[u] = p;
+    depth[u] = d;
     for (int v : adj[u]) {
-      if (v != p)
-        self(self, v, u);
-    }
+      if (v != p) {
+        self(self, v, u, d + 1);
+        sz[u] += sz[v];
 
-    tout[u] = timer;
+        if (sz[v] > maxSz) {
+          maxSz = sz[v];
+          heavy[u] = v;
+        }
+      }
+    }
   };
 
-  dfs(dfs, 1, 0);
+  int currPos = 0;
+  vector<int> pos(n + 1, 0);
+  vector<int> flatVal(n + 1, 0);
+  auto dfsHld = [&](auto self, int u, int h) -> void {
+    head[u] = h;
+    pos[u] = ++currPos;
+    flatVal[currPos] = a[u];
+    if (heavy[u] != 0) {
+      self(self, heavy[u], h);
+    }
 
+    for (int v : adj[u]) {
+      if (v != parent[u] && v != heavy[u]) {
+        self(self, v, v);
+      }
+    }
+  };
+  dfsSz(dfsSz, 1, 0, 0);
+  dfsHld(dfsHld, 1, 1);
   SegTree seg(n);
   seg.build(1, 1, n, flatVal);
+  auto queryPath = [&](int u, int v) -> long long {
+    long long res = 0LL;
+
+    while (head[u] != head[v]) {
+      if (depth[head[v]] > depth[head[u]])
+        swap(u, v);
+
+      res = max(res, seg.query(1, 1, n, pos[head[u]], pos[u]));
+      u = parent[head[u]];
+    }
+
+    if (depth[u] > depth[v])
+      swap(u, v);
+
+    res = max(res, seg.query(1, 1, n, pos[u], pos[v]));
+    return res;
+  };
 
   while (q--) {
     int type;
     cin >> type;
-
     if (type == 1) {
-      int s;
-      long long x;
+      int s, x;
+
       cin >> s >> x;
-
       a[s] = x;
-      seg.update(1, 1, n, tin[s], x);
+      seg.update(1, 1, n, pos[s], x);
     } else {
-      int s;
-      cin >> s;
-
-      cout << seg.query(1, 1, n, tin[s], tout[s]) << "\n";
+      int a, b;
+      cin >> a >> b;
+      cout << queryPath(a, b) << "\n";
     }
   }
 }

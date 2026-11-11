@@ -6,7 +6,7 @@ const int MAXN = 200005;
 
 vector<int> adj[MAXN];
 int par[MAXN], depth[MAXN], sz[MAXN], heavy[MAXN];
-int head[MAXN], pos[MAXN];
+int head[MAXN], pos[MAXN], val[MAXN], flatVal[MAXN];
 int curPos = 0;
 
 void dfs_sz(int u, int p, int d) {
@@ -31,7 +31,7 @@ void dfs_sz(int u, int p, int d) {
 void dfs_hld(int u, int h) {
   head[u] = h;
   pos[u] = ++curPos;
-
+  flatVal[curPos] = val[u];
   if (heavy[u] != 0) {
     dfs_hld(heavy[u], h);
   }

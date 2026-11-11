@@ -1,65 +1,62 @@
 #include <bits/stdc++.h>
 
 using namespace std;
-struct Query {
-  int l, r, id;
-};
 
-const int BLOCK = 320;
+const int MAXN = 200005;
+int sz[MAXN], depth[MAXN], head[MAXN], par[MAXN], flatVal[MAXN], val[MAXN],
+    heavy[MAXN], pos[MAXN];
 
-bool cmp(const Query &a, const Query &b) {
-  int blockA = a.l / BLOCK;
-  int blockB = b.l / BLOCK;
+void dfs(int u, int p, int d) {
+  depth[u] = d;
+  par[u] = p;
+  sz[u] = 1;
 
-  if (blockA != blockB) {
-    return blockA < blockB;
-  }
+  int maxSize = 0;
 
-  if (blockA & 1) {
-    return a.r < b.r;
-  }
+  for (int v : adj[u]) {
+    if (v != p) {
+      dfs(v, u, d + 1);
+      sz[u] += sz[v];
 
-  return a.r > b.r;
-}
-
-struct MoAlgo {
-  vector<long long> answers;
-  long long curr;
-
-  MoAlgo(int q) {
-    answers.assign(q, 0);
-    curr = 0;
-  }
-
-  void add(int idx) {};
-  void remove(int idx) {};
-
-  void process(vector<Query> &queries) {
-    sort(queries.begin(), queries.end(), cmp);
-
-    int currL = 0;
-    int currR = -1;
-
-    for (const auto &q : queries) {
-      while (currL > q.l) {
-        currL--;
-        add(currL);
+      if (maxSize < sz[v]) {
+        maxSize = sz[v];
+        heavy[u] = v;
       }
-      while (currR < q.r) {
-        currR++;
-        add(currR);
-      }
-
-      while (currL < q.l) {
-        remove(currL);
-        currL++;
-      }
-      while (currR > q.r) {
-        remove(currR);
-        currR--;
-      }
-
-      answers[q.id] = curr;
     }
   }
+}
+int pos = 0;
+void dfsHld(int u, int h) {
+  head[u] = h;
+  pos[u] = ++pos;
+  flatVal[pos[u]] = val[u];
+
+  if (heavy[u] != 0) {
+    dfsHld(heavy[u], h);
+  }
+
+  for (int v : adj[u]) {
+    if (heavy[u] != v && v != par[u]) {
+      dfsHld(v, v);
+    }
+  }
+}
+
+int query1D(int l, int r) return 0;
+
+int queryPath(int u, int v) {
+
+  int res = 0;
+
+  while (head[u] != head[v]) {
+    if (depth[head[u]] < depth[head[v]])
+      swap(u, v);
+
+    res = max(res, query1D(pos[head[u]], pos[u]));
+
+    u = par[head[u]];
+  }
+  if (depth[u] > depth[v])
+    swap(u, v);
+  res = max(res, quer1D(pos[u], pos[v]));
 }

@@ -15,6 +15,4 @@ int getRank(int val) {
   return lower_bound(uniqVals.begin(), uniqVals.end(), val) - uniqVals.begin() +
          1;
 }
-int getOriginal(int rank) { return uniqVals[rank - 1]; }
-
-int getMaxRank() { return uniqVals.size(); }
+int getOriginal(int rank) {}
